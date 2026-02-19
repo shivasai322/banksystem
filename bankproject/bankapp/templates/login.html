@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+<div class="login-container">
+    <h2>Login</h2>
+
+    <input type="text" id="username" class="input-field" placeholder="Username">
+    <input type="password" id="password" class="input-field" placeholder="Password">
+
+    <button class="login-btn" onclick="loginUser()">Login</button>
+
+    <div class="register-link">
+        Don’t have an account?
+        <a href="/register/">Register</a>
+    </div>
+</div>
+
+<script>
+function loginUser() {
+    fetch('/api/login/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            username: document.getElementById('username').value,
+            password: document.getElementById('password').value
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.token) {
+            alert("Login successful");
+
+            // Store token in browser
+            localStorage.setItem("token", data.token);
+
+            window.location.href = "/dashboard-page/";
+        } else {
+            alert(data.error || "Login failed");
+        }
+    });
+}
+</script>
+
+</body>
+</html>

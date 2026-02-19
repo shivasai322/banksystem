@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Check Balance</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<div class="center-page">
+
+    <div class="balance-card">
+        <h2>Check Account Balance</h2>
+
+        <input type="text"
+               id="account_number"
+               class="form-input"
+               placeholder="Account Number">
+
+        <button class="balance-btn" onclick="checkBalance()">
+            Check Balance
+        </button>
+
+        <div id="output" class="result-box"></div>
+    </div>
+
+</div>
+
+
+<script>
+const token = localStorage.getItem("token");
+
+function checkBalance() {
+    fetch('/api/check-balance/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Token ' + token
+        },
+        body: JSON.stringify({
+            account_number: document.getElementById("account_number").value
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+    if (data.account_number) {
+        document.getElementById("output").innerHTML = `
+            <div class="balance-result">
+                <h3>Account Number</h3>
+                <div>${data.account_number}</div>
+
+                <h3>Current Balance</h3>
+                <div class="amount">₹ ${data.balance}</div>
+            </div>
+        `;
+    } else {
+        document.getElementById("output").innerHTML =
+            `<div class="result-box">${data.error}</div>`;
+    }
+});
+}
+</script>

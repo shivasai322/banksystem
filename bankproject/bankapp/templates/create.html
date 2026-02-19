@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Account</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+
+
+    <div class="form-card">
+        <h2>Create Bank Account</h2>
+
+        <input type="text"
+               id="account_number"
+               class="form-input"
+               placeholder="Enter Account Number">
+
+        <button class="form-btn" onclick="createAccount()">
+            Create Account
+        </button>
+
+        <div id="output" class="result-box"></div>
+    </div>
+
+    
+
+
+
+<script>
+const token = localStorage.getItem("token");
+
+function createAccount() {
+    fetch('/api/create/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Token ' + token
+        },
+        body: JSON.stringify({
+            account_number: document.getElementById("account_number").value
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+    if (data.message) {
+        document.getElementById("output").innerHTML = `
+            <div class="result-success">
+                <strong>${data.message}</strong><br><br>
+                Account Number: ${data.account_number}<br>
+                Balance: ₹ ${data.balance}
+            </div>
+        `;
+    } else {
+        document.getElementById("output").innerHTML = `
+            <div class="result-error">
+                ${data.error}
+            </div>
+        `;
+    }
+});
+
+}
+</script>

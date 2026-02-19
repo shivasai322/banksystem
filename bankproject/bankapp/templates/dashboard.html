@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<div class="welcome-text">
+    Welcome to yours Bank 
+</div>
+
+<div class="dashboard-wrapper">
+
+    <div class="dashboard-card">
+
+        <button class="dashboard-btn btn-create"
+            onclick="window.location.href='/create-page/'">
+            Create Account
+        </button>
+
+        <button class="dashboard-btn btn-deposit"
+            onclick="window.location.href='/deposit-page/'">
+            Deposit
+        </button>
+
+        <button class="dashboard-btn btn-withdraw"
+            onclick="window.location.href='/withdraw-page/'">
+            Withdraw
+        </button>
+
+        <button class="dashboard-btn btn-balance"
+            onclick="window.location.href='/balance-page/'">
+            Check Balance
+        </button>
+
+        <button class="dashboard-btn btn-logout"
+            onclick="logout()">
+            Logout
+        </button>
+
+    </div>
+
+    <div class="dashboard-image">
+        <img src="https://images.unsplash.com/photo-1559526324-593bc073d938"
+             alt="Bank Image">
+    </div>
+
+</div>
+
+<script>
+
+const token = localStorage.getItem("token");
+
+if (!token) {
+    alert("You must login first");
+    window.location.href = "/login/";
+}
+
+// ---------------- CREATE ACCOUNT ----------------
+function createAccount() {
+    const accountNumber = prompt("Enter Account Number:");
+
+    fetch('/api/create/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Token ' + token
+        },
+        body: JSON.stringify({
+            account_number: accountNumber
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert(data.message || data.error);
+        document.getElementById("output").innerHTML = JSON.stringify(data);
+    });
+}
+
+
+// ---------------- CHECK BALANCE ----------------
+function checkBalance() {
+    const accountNumber = prompt("Enter Account Number:");
+
+    fetch('/api/check-balance/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Token ' + token
+        },
+        body: JSON.stringify({
+            account_number: accountNumber
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("output").innerHTML = JSON.stringify(data);
+    });
+}
+
+
+// ---------------- DEPOSIT ----------------
+function deposit() {
+    const accountNumber = prompt("Enter Account Number:");
+    const amount = prompt("Enter Amount:");
+
+    fetch('/api/deposit/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Token ' + token
+        },
+        body: JSON.stringify({
+            account_number: accountNumber,
+            amount: amount
+        })
+    })
+    .then(res => {
+        if (!res.ok) {
+            return res.json().then(err => { throw err });
+        }
+        return res.json();
+    })
+    .then(data => {
+        document.getElementById("output").innerHTML =
+            JSON.stringify(data);
+    })
+    .catch(err => {
+        alert(err.error || "Something went wrong");
+    });
+}
+
+
+// ---------------- WITHDRAW ----------------
+function withdraw() {
+    const accountNumber = prompt("Enter Account Number:");
+    const amount = prompt("Enter Amount:");
+
+    fetch('/api/withdraw/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Token ' + token
+        },
+        body: JSON.stringify({
+            account_number: accountNumber,
+            amount: amount
+        })
+    })
+    .then(res => {
+        if (!res.ok) {
+            return res.json().then(err => { throw err });
+        }
+        return res.json();
+    })
+    .then(data => {
+        document.getElementById("output").innerHTML =
+            JSON.stringify(data);
+    })
+    .catch(err => {
+        alert(err.error || "Something went wrong");
+    });
+}
+
+
+
+
+// ---------------- LOGOUT ----------------
+function logout() {
+    localStorage.removeItem("token");
+    alert("Logged out successfully");
+    window.location.href = "/login/";
+}
+
+</script>
+
+</body>
+</html>

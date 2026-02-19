@@ -1,0 +1,65 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+<div class="register-container">
+    <h2>REGISTER WITH BANK</h2>
+
+    <input type="text" id="username" class="input-field" placeholder="Username">
+    <input type="password" id="password" class="input-field" placeholder="Password">
+
+    <button class="register-btn" onclick="registerUser()">Register</button>
+
+    <div class="login-link">
+        Already have an account?
+        <a href="/login/">Login</a>
+    </div>
+</div>
+
+
+    <script>
+        function registerUser() {
+            fetch('/api/register/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    username: document.getElementById('username').value,
+                    password: document.getElementById('password').value
+                })
+            })
+                .then(response => {
+                    console.log("Status:", response.status);
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.message) {
+                        alert("Success: " + data.message);
+                    } else if (data.error) {
+                        alert("Error: " + data.error);
+                    } else if (data.detail) {
+                        alert("Error: " + data.detail);
+                    }
+                    if (data.message) {
+                        alert(data.message);
+                        document.getElementById('username').value = "";
+                        document.getElementById('password').value = "";
+                    }
+                });
+        }
+
+    </script>
+
+</body>
+
+</html>
